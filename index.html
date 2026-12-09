@@ -184,7 +184,8 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0}
 /* breaks / cushions */
 .t-brk{background:repeating-linear-gradient(135deg,var(--card) 0 6px,var(--line) 6px 8px);border-color:var(--mute)}
 .blk{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.blk .rz{position:absolute;left:25%;right:25%;bottom:0;height:14px;cursor:ns-resize;touch-action:none}
+.blk .rz{position:absolute;left:25%;right:25%;bottom:0;height:14px;cursor:ns-resize}
+.blk.holding,.ccard.holding{transform:scale(.96);transition:transform 1s linear}
 .blk .rz:after{content:"";position:absolute;left:50%;bottom:3px;width:28px;margin-left:-14px;height:3px;border-radius:2px;background:var(--ink);opacity:.3}
 .blk.lift{z-index:9;box-shadow:0 8px 22px rgba(0,0,0,.32);opacity:.92}
 /* event card tray */
@@ -199,7 +200,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0}
 .gtile span{font-size:22px;line-height:1.2}
 .gtile b,.ccard .ct{font-size:12.5px;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .gtile small{color:var(--mute);font-size:11.5px;margin-top:auto}
-.ccard{flex:0 0 auto;width:118px;height:90px;border-radius:10px;border-left:4px solid;padding:6px 7px;display:flex;flex-direction:column;touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;box-shadow:var(--shadow)}
+.ccard{flex:0 0 auto;width:118px;height:90px;border-radius:10px;border-left:4px solid;padding:6px 7px;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;box-shadow:var(--shadow)}
 .ccard .ce{font-size:20px;line-height:1.15}
 .ccard .cm{margin-top:auto;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dghost{position:fixed;left:0;top:0;z-index:70;width:124px;padding:8px;border-radius:10px;border-left:4px solid;font-size:13px;font-weight:600;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.3);opacity:.93}
@@ -207,6 +208,29 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0}
 body.dragging{user-select:none;-webkit-user-select:none}
 body.tray-on{padding-bottom:calc(66px + 140px + env(safe-area-inset-bottom))}
 body.tray-on .fab{display:none}
+
+/* photos */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line);border:0;padding:0;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:0;right:0;bottom:0;padding:10px 5px 3px;font-size:11px;line-height:1.2;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.65));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--bg);border:1.5px dashed var(--line);color:var(--mute);font-size:12.5px}
+.ph.add b{font-size:24px;font-weight:normal}
+.pstrip{display:flex;gap:5px;overflow-x:auto;margin-top:6px;scrollbar-width:none}
+.pstrip .ph{flex:0 0 56px;width:56px}
+.pstrip .ph span{display:none}
+.vw{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;color:#fff}
+.vw-top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.vw-top b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vw-top small{color:#aaa;font-size:12.5px}
+.vw .ib{color:#fff}
+.vw-img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y pinch-zoom}
+.vw-img img{max-width:100%;max-height:100%;object-fit:contain}
+.vw-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.15);color:#fff;font-size:26px;width:40px;height:56px;border-radius:10px}
+.vw-cap{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.vw-cap input,.vw-cap select{background:#1c1c1c;border-color:#333;color:#fff}
+.vw-cap .row{margin-top:6px}
+.badge.ph-b{background:var(--actbg);color:var(--act)}
 </style>
 </head>
 <body>
@@ -218,6 +242,8 @@ body.tray-on .fab{display:none}
   <a href="#/more" data-tab="more"><b>👪</b>Family &amp; share</a>
 </nav>
 <div id="sheetwrap"></div>
+<div id="viewer"></div>
+<input type="file" id="photoin" accept="image/*" multiple hidden>
 <div id="toast"></div>
 <button id="undo" class="undo" data-a="undo">↶ Undo</button>
 <script>
@@ -371,7 +397,7 @@ function viewDay(date){
   let hours='';for(let h=sh;h<=eh;h++)hours+=`<div class="hr" style="top:${(h-sh)*HP}px"><span>${String(h%24).padStart(2,'0')}:00</span></div>`;
   const blocks=timed.map(t=>{const i=t.it;const top=(t._s-sh*60)/60*HP,h=Math.max(26,(t._e-t._s)/60*HP-2);
     const ghost=actual&&i.status!=='done'&&isTask(i);
-    const subs=i.subs?.length?` · ${i.subs.filter(s=>s.done).length}/${i.subs.length}`:'';
+    const subs=(i.subs?.length?` · ${i.subs.filter(s=>s.done).length}/${i.subs.length}`:'')+(photosOf(i.id).length?` · 📸${photosOf(i.id).length}`:'');
     const mealInfo=i.type==='meal'?(i.meal.places.find(p=>p.chosen)?.name||''):'';
     const w=100/t._n;
     return `<div class="blk t-${i.type} s-${i.status} ${i.tentative?'tent':''} ${ghost?'ghost':''} ${t._n>2?'narrow':''}" data-a="open" data-id="${i.id}" style="top:${top}px;height:${h}px;left:calc(${t._c*w}% + 2px);width:calc(${w}% - 4px)">
@@ -392,7 +418,7 @@ function viewDay(date){
     <button class="btn pri full" data-a="import">📥 Load a plan file</button></div>`:''}
   ${untimed.length?`<div class="untimed"><div class="lbl">Anytime today</div><div class="chips wrap">${untimed.map(i=>`<button class="chip" data-a="open" data-id="${i.id}">${i.status==='done'?'✅':esc(i.emoji)} ${esc(i.title)}</button>`).join('')}</div></div>`:''}
   <div class="tl" data-sh="${sh}" data-eh="${eh}" style="height:${(eh-sh)*HP+10}px">${hours}<div class="tl-grid" data-a="tl-tap" data-sh="${sh}"></div><div class="lanes">${blocks}</div>${nowl}</div>
-  <div class="hint">${actual?'Actual mode: faded = planned but not done yet. ＋ logs what you did.':trayOpen?'Hold &amp; drag a card onto a time, or tap a card to pick a time':'Tap an empty time to add · hold a block to move it · drag its bottom edge to resize'}</div>
+  <div class="hint">${actual?'Actual mode: faded = planned but not done yet. ＋ logs what you did.':trayOpen?'Hold a card for 1 second, then drag it onto a time · or tap it to pick a time':'Tap an empty time to add · hold a block 1 second, then drag to move it (hold its bottom edge to resize)'}</div>
   <button class="fab" data-a="qa">＋</button>${trayOpen?trayHTML():''}`;
 }
 
@@ -413,6 +439,7 @@ function viewItem(it){
   </div>
   ${it.status==='done'?actualCard(it):''}
   ${it.type==='meal'?mealSection(it):subsSection(it)}
+  ${photosSection(it)}
   <div class="card stack">
     <div class="row"><input data-f="place" value="${esc(it.place)}" placeholder="📍 Place / address for maps">${it.place||it.title?`<a class="btn sm maplink" href="${mapUrl(it.place||it.title)}" target="_blank" rel="noopener">🗺️ Map</a>`:''}</div>
     <input data-f="area" value="${esc(it.area)}" placeholder="Area tag (Osaka, Kyoto, Tomamu…)" list="areas">
@@ -437,8 +464,9 @@ function subsSection(it){
   return `<div class="card"><div class="sh"><h3>🗂️ Plan inside this</h3><span>${subs.length?`${d}/${subs.length} done`:'rides, stops, tickets…'}</span></div>
     ${subs.length?`<div class="bar"><i style="width:${d/subs.length*100}%"></i></div>`:''}
     <div>${subs.map(s=>`<div class="sub ${s.done?'done':''}"><button class="tk" data-a="sub-done" data-sid="${s.id}">${s.done?'✓':''}</button>
-      <div class="sb"><input data-sf="title" data-sid="${s.id}" value="${esc(s.title)}"><div class="row sm"><input type="time" style="flex:0 0 100px" data-sf="time" data-sid="${s.id}" value="${esc(s.time)}"><input data-sf="note" data-sid="${s.id}" value="${esc(s.note)}" placeholder="note · who · wait time"></div></div>
-      <div class="sbtn"><button data-a="sub-up" data-sid="${s.id}">↑</button><button data-a="sub-del" data-sid="${s.id}">✕</button></div></div>`).join('')}</div>
+      <div class="sb"><input data-sf="title" data-sid="${s.id}" value="${esc(s.title)}"><div class="row sm"><input type="time" style="flex:0 0 100px" data-sf="time" data-sid="${s.id}" value="${esc(s.time)}"><input data-sf="note" data-sid="${s.id}" value="${esc(s.note)}" placeholder="note · who · wait time"></div>
+      ${subStrip(it,s)}</div>
+      <div class="sbtn"><button data-a="add-photo" data-sid="${s.id}" title="Add photos">📷</button><button data-a="sub-up" data-sid="${s.id}">↑</button><button data-a="sub-del" data-sid="${s.id}">✕</button></div></div>`).join('')}</div>
     <form class="row" data-form="sub-add"><input name="t" placeholder="Add a ride, stop, reminder…" autocomplete="off"><button class="btn pri" style="flex:0 0 auto">Add</button></form></div>`;
 }
 function mealSection(it){
@@ -556,7 +584,7 @@ function viewMore(){
     <div id="qrbox"></div></div>
   <div class="card stack"><h3>📲 Install on your phone</h3><div class="muted">Android Chrome: ⋮ menu → <b>Add to Home screen</b> / <b>Install app</b>. iPhone Safari: Share → <b>Add to Home Screen</b>. After the first open it works with no internet.</div></div>
   <div class="card btns"><button class="btn" data-a="reset">↺ Clear this phone and start blank</button></div>
-  <div class="muted" style="text-align:center;margin:10px 0 20px">${S.items.length} items · ${S.foods.length} foods · stored on this device</div>`;
+  <div class="muted" style="text-align:center;margin:10px 0 20px">${S.items.length} items · ${S.foods.length} foods · stored on this device<br><span id="phstats"></span></div>`;
 }
 function loadScript(src){return new Promise((res,rej)=>{if(window.qrcode)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function drawQR(){
@@ -638,7 +666,7 @@ function placeSheet(id){
       <label class="muted">Start<input type="time" id="pc-start" value="${nextFree(day)}"></label><label class="muted">How long${durSelect('',c.dur,'','pc-dur')}</label></div>
     <div class="btns" style="margin-top:12px">${c.virtual?(c.g?`<button class="btn" data-a="group-edit" data-id="${c.g}">✏️ Default length</button>`:''):`<button class="btn" data-a="card-edit" data-id="${c.id}">✏️ Edit card</button>`}
       <button class="btn pri" style="flex:1" data-a="pc-add">＋ Add to plan</button></div>
-    <div class="muted" style="margin-top:8px">Tip: on the day view you can also hold a card and drag it onto a time.</div>`);
+    <div class="muted" style="margin-top:8px">Tip: on the day view you can also hold a card for 1 second, then drag it onto a time.</div>`);
 }
 function cardSheet(id){
   const c=S.cards.find(x=>x.id===id);if(!c)return;curCardId=id;const used=usedDays(c.id);
@@ -683,19 +711,21 @@ document.addEventListener('pointerdown',e=>{
   if(!cc&&!rz&&!(blk&&mode==='plan'))return;
   const el=cc||(rz?rz.closest('.blk'):blk);
   drag={kind:cc?'card':rz?'rz':'move',el,id:cc?cc.dataset.card:el.dataset.id,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,pid:e.pointerId,touch:e.pointerType!=='mouse',on:false};
-  if(rz){e.preventDefault();beginDrag()}
-  else if(drag.touch)drag.timer=setTimeout(beginDrag,cc?280:400);
+  // phone: press and hold for 1 second before anything can be dragged, so a quick swipe just scrolls
+  if(drag.touch){el.classList.add('holding');drag.timer=setTimeout(beginDrag,1000)}
+  else if(rz){e.preventDefault();beginDrag()}
 });
 document.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.pid)return;drag.x=e.clientX;drag.y=e.clientY;
   if(!drag.on){const dx=drag.x-drag.x0,dy=drag.y-drag.y0,d=Math.hypot(dx,dy);
     if(!drag.touch){if(d>5)beginDrag();return}
-    if(d>8){if(drag.kind==='card'&&Math.abs(dy)>Math.abs(dx))beginDrag();else{clearTimeout(drag.timer);drag=null}}
+    if(d>10){clearTimeout(drag.timer);drag.el.classList.remove('holding');drag=null}
     return}
   e.preventDefault();moveDrag();
 });
 document.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pid)endDrag(true)});
 document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)endDrag(false)});
+document.addEventListener('scroll',()=>{if(drag&&!drag.on){clearTimeout(drag.timer);drag.el.classList.remove('holding');drag=null}},{passive:true});
 document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.blk,.ccard'))e.preventDefault()});
 document.addEventListener('click',e=>{if(Date.now()-suppressClick<450){e.stopPropagation();e.preventDefault()}},true);
@@ -720,7 +750,7 @@ document.addEventListener('touchend',e=>{
 document.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
 function beginDrag(){
   const d=drag;if(!d||d.on)return;clearTimeout(d.timer);const tl=$('.tl');if(!tl){drag=null;return}
-  d.on=true;swipe=null;d.tl=tl;d.sh=+tl.dataset.sh;d.eh=+tl.dataset.eh;try{d.el.setPointerCapture(d.pid)}catch(err){}
+  d.el.classList.remove('holding');d.on=true;swipe=null;d.tl=tl;d.sh=+tl.dataset.sh;d.eh=+tl.dataset.eh;try{d.el.setPointerCapture(d.pid)}catch(err){}
   try{navigator.vibrate&&navigator.vibrate(15)}catch(err){}
   document.body.classList.add('dragging');
   if(d.kind==='card'){const c=getCard(d.id);if(!c){drag=null;return}d.card=c;d.dur=c.dur||60;
@@ -754,13 +784,90 @@ function dragLoop(){
   requestAnimationFrame(dragLoop);
 }
 function endDrag(ok){
-  const d=drag;drag=null;if(!d)return;clearTimeout(d.timer);if(!d.on)return;
+  const d=drag;drag=null;if(!d)return;clearTimeout(d.timer);d.el?.classList.remove('holding');if(!d.on)return;
   d.ghost?.remove();d.ind?.remove();document.body.classList.remove('dragging');suppressClick=Date.now();
   if(ok&&d.kind==='card'&&d.ns!=null){const it=itemFromCard(d.card,curDay,fromMin(d.ns));render();toast(`Added ${it.emoji} ${it.title} ${it.start}–${it.end}`);return}
   if(ok&&d.kind!=='card'&&d.ns!=null&&(d.ns!==d.s||d.ne!==d.e)){const it=d.it;it.start=fromMin(d.ns);it.end=fromMin(d.ne);
     if(it.type==='meal'&&d.kind==='move')it.meal.kind=kindFor(it.start);touch(it);render();toast(`🕒 ${it.title} ${it.start}–${it.end}`);return}
   render();
 }
+
+
+/* ====================== PHOTOS ======================
+   Photos are kept on this phone only (IndexedDB), not in the plan, so they never go into shared links.
+   Each photo belongs to an event (item) and optionally to one entry inside it (sub). */
+const PDB={db:null,list:[],url:new Map(),ready:false};
+function pdbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('jtp-photos',1);
+  r.onupgradeneeded=()=>{const st=r.result.createObjectStore('p',{keyPath:'id'});st.createIndex('item','item')};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function pdbReq(mode,fn){return new Promise((res,rej)=>{const tx=PDB.db.transaction('p',mode);const r=fn(tx.objectStore('p'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+async function photosInit(){
+  try{PDB.db=await pdbOpen();PDB.list=(await pdbReq('readonly',st=>st.getAll()))||[];PDB.ready=true;
+    if(PDB.list.length&&/^#\/(item|day)/.test(location.hash)&&!document.activeElement?.matches('input,textarea,select'))render()}
+  catch(e){console.warn('photos unavailable',e)}
+}
+const photosOf=itemId=>PDB.list.filter(p=>p.item===itemId).sort((a,b)=>a.t-b.t);
+const thumbURL=p=>{let u=PDB.url.get(p.id);if(!u){u=URL.createObjectURL(p.thumb);PDB.url.set(p.id,u)}return u};
+function phLabel(it,p){const s=p.sub&&it?.subs?.find(x=>x.id===p.sub);return s?s.title:''}
+// whole-event photos first, then each inside entry in its order
+function orderedPhotos(it){const ps=photosOf(it.id);const order=new Map((it.subs||[]).map((s,i)=>[s.id,i+1]));
+  return ps.sort((a,b)=>(order.get(a.sub)||0)-(order.get(b.sub)||0)||a.t-b.t)}
+function thumbBtn(p,it){return `<button class="ph" data-a="ph-open" data-pid="${p.id}"><img src="${thumbURL(p)}" alt="" loading="lazy">${p.cap||phLabel(it,p)?`<span>${esc(p.cap||phLabel(it,p))}</span>`:''}</button>`}
+function subStrip(it,s){const ps=photosOf(it.id).filter(p=>p.sub===s.id);return ps.length?`<div class="pstrip">${ps.map(p=>thumbBtn(p,it)).join('')}</div>`:''}
+function photosSection(it){
+  const ps=orderedPhotos(it);
+  return `<div class="card"><div class="sh"><h3>📸 Photos &amp; finds</h3><span>${ps.length?ps.length+' saved':'snap things worth remembering'}</span></div>
+    <div class="pgrid">${ps.map(p=>thumbBtn(p,it)).join('')}<button class="ph add" data-a="add-photo" data-sid=""><b>📷</b>Add photos</button></div>
+    <div class="muted" style="margin-top:8px">${(it.subs||[]).length?'Use 📷 next to an entry above to file a photo under it. ':''}Photos stay on this phone only — they aren’t included in shared links.</div></div>`;
+}
+let photoTarget=null;
+async function shrink(file,max,q,square){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  let sx=0,sy=0,sw=bmp.width,sh=bmp.height;
+  if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
+  const k=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+  c.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,c.width,c.height);bmp.close&&bmp.close();
+  return new Promise(r=>c.toBlob(r,'image/jpeg',q));
+}
+async function addPhotos(files){
+  const tg=photoTarget;photoTarget=null;if(!tg||!files.length)return;
+  if(!PDB.db){toast('⚠️ This browser can’t store photos');return}
+  toast(`📸 Saving ${files.length} photo${files.length>1?'s':''}…`);let n=0;
+  for(const f of files){
+    try{const full=await shrink(f,1600,.82),thumb=await shrink(f,320,.75,true);
+      const p={id:uid(),item:tg.item,sub:tg.sub||'',cap:'',t:now(),full,thumb};
+      await pdbReq('readwrite',st=>st.put(p));PDB.list.push(p);n++}
+    catch(e){console.warn(e)}
+  }
+  render();toast(n?`📸 Added ${n} photo${n>1?'s':''}`:'⚠️ Could not read that photo');
+}
+/* full-screen browser: swipe or ‹ › to move through the event's photos, caption and file each one */
+let VW=null;
+function openViewer(pid){
+  const it=getItem(curItemId);if(!it)return;const list=orderedPhotos(it).map(p=>p.id);const i=list.indexOf(pid);if(i<0)return;
+  VW={list,i,url:null};history.pushState({vw:1},'');drawViewer();
+}
+function drawViewer(){
+  const it=getItem(curItemId),p=PDB.list.find(x=>x.id===VW.list[VW.i]);if(!it||!p){closeViewer(true);return}
+  if(VW.url)URL.revokeObjectURL(VW.url);VW.url=URL.createObjectURL(p.full);const n=VW.list.length;
+  $('#viewer').innerHTML=`<div class="vw"><div class="vw-top"><button class="ib" data-a="vw-close">‹</button><b>${esc(it.emoji)} ${esc(it.title)}<br><small>${VW.i+1} of ${n} · ${new Date(p.t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></b><button class="ib" data-a="vw-del" title="Delete photo">🗑️</button></div>
+    <div class="vw-img" id="vw-img"><img src="${VW.url}" alt="">${VW.i>0?'<button class="vw-nav" style="left:6px" data-a="vw-prev">‹</button>':''}${VW.i<n-1?'<button class="vw-nav" style="right:6px" data-a="vw-next">›</button>':''}</div>
+    <div class="vw-cap"><input data-phcap="cap" value="${esc(p.cap)}" placeholder="Caption — what is it, price, where to buy…">
+      ${(it.subs||[]).length?`<div class="row"><select data-phcap="sub"><option value="">📌 Whole event</option>${it.subs.map(s=>`<option value="${s.id}" ${s.id===p.sub?'selected':''}>↳ ${esc(s.title)}</option>`).join('')}</select></div>`:''}</div></div>`;
+}
+function closeViewer(fromPop){
+  if(!VW)return;if(!fromPop){history.back();return}
+  if(VW.url)URL.revokeObjectURL(VW.url);VW=null;$('#viewer').innerHTML='';render();
+}
+window.addEventListener('popstate',()=>{if(VW)closeViewer(true)});
+async function savePhoto(p){await pdbReq('readwrite',st=>st.put(p))}
+let vwSwipe=null;
+document.addEventListener('touchstart',e=>{vwSwipe=VW&&e.touches.length===1&&e.target.closest('#vw-img')?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!vwSwipe||!VW)return;const t=e.changedTouches[0],dx=t.clientX-vwSwipe.x,dy=t.clientY-vwSwipe.y;vwSwipe=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const j=VW.i+(dx<0?1:-1);if(j>=0&&j<VW.list.length){VW.i=j;drawViewer()}}},{passive:true});
+document.addEventListener('keydown',e=>{if(!VW||e.target.closest('input,select'))return;
+  if(e.key==='ArrowRight'&&VW.i<VW.list.length-1){VW.i++;drawViewer()}else if(e.key==='ArrowLeft'&&VW.i>0){VW.i--;drawViewer()}else if(e.key==='Escape')closeViewer()});
+async function photoStats(){if(!PDB.list.length)return'';let b=0;for(const p of PDB.list)b+=(p.full?.size||0)+(p.thumb?.size||0);return `📸 ${PDB.list.length} photos on this phone · ${(b/1048576).toFixed(1)} MB`}
 
 /* ====================== sync / export ====================== */
 const exportJSON=()=>JSON.stringify({app:'japan-trip-planner',v:1,exportedAt:now(),data:S});
@@ -962,6 +1069,14 @@ const ACT={
     const c=cardFromItem(it,gid);if(!it.card){it.card=c.id;save()}cardSheet(c.id);toast('🃏 Card saved')},
   back2:()=>{if(history.length>1&&lastRoute)history.back();else location.hash='#/more'},
   undo:()=>undo(),
+  'add-photo':el=>{photoTarget={item:curItemId,sub:el.dataset.sid||''};const i=$('#photoin');i.value='';i.click()},
+  'ph-open':el=>openViewer(el.dataset.pid),
+  'vw-close':()=>closeViewer(),
+  'vw-prev':()=>{if(VW.i>0){VW.i--;drawViewer()}},
+  'vw-next':()=>{if(VW.i<VW.list.length-1){VW.i++;drawViewer()}},
+  'vw-del':async()=>{const id=VW.list[VW.i];if(!confirm('Delete this photo from this phone?'))return;
+    await pdbReq('readwrite',st=>st.delete(id));PDB.list=PDB.list.filter(p=>p.id!==id);const u=PDB.url.get(id);if(u){URL.revokeObjectURL(u);PDB.url.delete(id)}
+    VW.list.splice(VW.i,1);if(!VW.list.length){closeViewer();toast('Photo deleted');return}VW.i=Math.min(VW.i,VW.list.length-1);drawViewer();toast('Photo deleted')},
   reset:()=>{if(confirm('Clear everything on this phone? Download a backup first! You can then load a plan file again.')){S=normS(seed());save();render();toast('Reset ✓')}},
 };
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!e.target.closest('input,textarea,select')){e.preventDefault();undo()}});
@@ -969,6 +1084,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 document.addEventListener('change',e=>{
   const el=e.target,ds=el.dataset;
   if(el.id==='qa-start'&&qa){qaSync();if(qa.start&&(!qa.end||toMin(qa.end)<=toMin(qa.start))){qa.end=fromMin(toMin(qa.start)+60);$('#qa-end').value=qa.end}return}
+  if(el.id==='photoin'){addPhotos([...el.files]);return}
+  if(ds.phcap&&VW){const p=PDB.list.find(x=>x.id===VW.list[VW.i]);if(!p)return;p[ds.phcap]=el.value;savePhoto(p);
+    if(ds.phcap==='sub'){const it=getItem(curItemId);VW.list=orderedPhotos(it).map(x=>x.id);VW.i=VW.list.indexOf(p.id);drawViewer()}return}
   if(el.id==='importfile'){const f=el.files[0];if(!f)return;f.text().then(openIncoming).catch(err=>toast('Import failed: '+err.message));el.value='';return}
   if(ds.f){const it=getItem(curItemId);if(!it)return;const v=el.type==='checkbox'?el.checked:el.value;setPath(it,ds.f,v);
     if(ds.f==='start'&&v&&(!it.end||toMin(it.end)<=toMin(v)))it.end=fromMin(toMin(v)+60);
@@ -1022,7 +1140,7 @@ function render(){
     $('#dc-'+curDay)?.scrollIntoView({inline:'center',block:'nearest'});
     if(scrolledDay!==curDay){scrolledDay=curDay;const n=$('.nowline'),f=$('.blk');window.scrollTo(0,0);if(S.items.length)(n||f)?.scrollIntoView({block:'start'})}
   }else window.scrollTo(0,0);
-  if(tab==='more')drawQR();
+  if(tab==='more'){drawQR();photoStats().then(t=>{const e=$('#phstats');if(e)e.textContent=t})}
   lastRoute=key;
 }
 // A plan file (or link) shared to the installed app from WhatsApp etc. arrives via sw.js as #shared
@@ -1043,6 +1161,7 @@ async function handleImportHash(){
   try{await openIncoming('#import='+z)}catch(e){toast('That link could not be read: '+e.message)}
 }
 if(location.hash.startsWith('#import='))handleImportHash();else if(location.hash==='#shared')handleShared();else render();
+photosInit();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
