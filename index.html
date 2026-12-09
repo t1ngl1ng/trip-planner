@@ -439,6 +439,7 @@ function viewItem(it){
   </div>
   ${it.status==='done'?actualCard(it):''}
   ${it.type==='meal'?mealSection(it):subsSection(it)}
+  ${sugSection(it)}
   ${photosSection(it)}
   <div class="card stack">
     <div class="row"><input data-f="place" value="${esc(it.place)}" placeholder="📍 Place / address for maps">${it.place||it.title?`<a class="btn sm maplink" href="${mapUrl(it.place||it.title)}" target="_blank" rel="noopener">🗺️ Map</a>`:''}</div>
@@ -845,7 +846,7 @@ async function addPhotos(files){
 let VW=null;
 function openViewer(pid){
   const it=getItem(curItemId);if(!it)return;const list=orderedPhotos(it).map(p=>p.id);const i=list.indexOf(pid);if(i<0)return;
-  VW={list,i,url:null};history.pushState({vw:1},'');drawViewer();
+  VW={list,i,url:null,draw:drawViewer};history.pushState({vw:1},'');drawViewer();
 }
 function drawViewer(){
   const it=getItem(curItemId),p=PDB.list.find(x=>x.id===VW.list[VW.i]);if(!it||!p){closeViewer(true);return}
@@ -864,10 +865,41 @@ async function savePhoto(p){await pdbReq('readwrite',st=>st.put(p))}
 let vwSwipe=null;
 document.addEventListener('touchstart',e=>{vwSwipe=VW&&e.touches.length===1&&e.target.closest('#vw-img')?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!vwSwipe||!VW)return;const t=e.changedTouches[0],dx=t.clientX-vwSwipe.x,dy=t.clientY-vwSwipe.y;vwSwipe=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const j=VW.i+(dx<0?1:-1);if(j>=0&&j<VW.list.length){VW.i=j;drawViewer()}}},{passive:true});
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const j=VW.i+(dx<0?1:-1);if(j>=0&&j<VW.list.length){VW.i=j;VW.draw()}}},{passive:true});
 document.addEventListener('keydown',e=>{if(!VW||e.target.closest('input,select'))return;
-  if(e.key==='ArrowRight'&&VW.i<VW.list.length-1){VW.i++;drawViewer()}else if(e.key==='ArrowLeft'&&VW.i>0){VW.i--;drawViewer()}else if(e.key==='Escape')closeViewer()});
+  if(e.key==='ArrowRight'&&VW.i<VW.list.length-1){VW.i++;VW.draw()}else if(e.key==='ArrowLeft'&&VW.i>0){VW.i--;VW.draw()}else if(e.key==='Escape')closeViewer()});
 async function photoStats(){if(!PDB.list.length)return'';let b=0;for(const p of PDB.list)b+=(p.full?.size||0)+(p.thumb?.size||0);return `📸 ${PDB.list.length} photos on this phone · ${(b/1048576).toFixed(1)} MB`}
+
+
+/* ====================== SUGGESTIONS ======================
+   Photos of specific foods and kids' shopping finds, served with the app (suggest/suggest.json) and
+   shown inside the events they belong to. Each one matches by keywords in the event, or by area + type. */
+let SUG=[];
+async function sugInit(){try{const r=await fetch('suggest/suggest.json');if(r.ok){SUG=await r.json();if(/^#\/item/.test(location.hash)&&!document.activeElement?.matches('input,textarea,select'))render()}}catch(e){}}
+function sugFor(it){
+  const hay=[it.title,it.place,...(it.subs||[]).map(x=>x.title),it.meal?it.meal.places.map(x=>x.name).join(' '):''].join(' ').toLowerCase();
+  const area=(it.area||'').toLowerCase();if(it.type==='travel'||it.type==='brk')return[];
+  const plainMeal=/^(lunch|dinner|breakfast)/i.test(it.title||''); // only a plain "Lunch – Sapporo" gets the area's local dishes
+  return SUG.filter(g=>(g.kw||[]).some(k=>hay.includes(k))||(plainMeal&&area&&(g.area||[]).includes(area)&&(g.types||[]).includes(it.type)));
+}
+const KIND_L={food:'🍜 Try',shop:'🛍️ Shop',see:'👀 See'};
+function sugSection(it){
+  const gs=sugFor(it);if(!gs.length)return'';
+  return `<div class="card"><div class="sh"><h3>💡 Ideas for here</h3><span>${gs.length} to browse</span></div>
+    <div class="pgrid">${gs.map(g=>`<button class="ph" data-a="sug-open" data-gid="${g.id}"><img src="${g.file}" alt="" loading="lazy"><span>${esc(KIND_L[g.kind]||'')} · ${esc(g.title)}</span></button>`).join('')}</div>
+    <div class="muted" style="margin-top:8px">Tap one to see it bigger and add it to this event’s plan.</div></div>`;
+}
+function openSug(gid){const it=getItem(curItemId);if(!it)return;const list=sugFor(it).map(g=>g.id);const i=list.indexOf(gid);if(i<0)return;
+  VW={list,i,url:null,draw:drawSug};history.pushState({vw:1},'');drawSug()}
+function drawSug(){
+  const it=getItem(curItemId),g=SUG.find(x=>x.id===VW.list[VW.i]);if(!it||!g){closeViewer(true);return}const n=VW.list.length;
+  const added=(it.subs||[]).some(x=>x.title===g.title);
+  $('#viewer').innerHTML=`<div class="vw"><div class="vw-top"><button class="ib" data-a="vw-close">‹</button><b>${esc(KIND_L[g.kind]||'')} · ${esc(g.title)}<br><small>${VW.i+1} of ${n} · ideas for ${esc(it.title)}</small></b></div>
+    <div class="vw-img" id="vw-img"><img src="${g.file}" alt="">${VW.i>0?'<button class="vw-nav" style="left:6px" data-a="vw-prev">‹</button>':''}${VW.i<n-1?'<button class="vw-nav" style="right:6px" data-a="vw-next">›</button>':''}</div>
+    <div class="vw-cap"><div style="font-size:14px;line-height:1.45">${esc(g.note)}</div>
+      <div class="row"><button class="btn ${added?'':'pri'}" data-a="sug-add" ${added?'disabled':''}>${added?'✓ In this event’s plan':'＋ Add to this event’s plan'}</button>${g.map?`<a class="btn" style="flex:0 0 auto" href="${mapUrl(g.map)}" target="_blank" rel="noopener">🗺️ Map</a>`:''}</div>
+      <div style="font-size:11px;color:#999;margin-top:8px">Photo: ${esc(g.credit)} · ${esc(g.lic)} · <a href="${g.src}" target="_blank" rel="noopener" style="color:#bbb">Wikimedia Commons</a></div></div></div>`;
+}
 
 /* ====================== sync / export ====================== */
 const exportJSON=()=>JSON.stringify({app:'japan-trip-planner',v:1,exportedAt:now(),data:S});
@@ -1071,9 +1103,12 @@ const ACT={
   undo:()=>undo(),
   'add-photo':el=>{photoTarget={item:curItemId,sub:el.dataset.sid||''};const i=$('#photoin');i.value='';i.click()},
   'ph-open':el=>openViewer(el.dataset.pid),
+  'sug-open':el=>openSug(el.dataset.gid),
+  'sug-add':()=>{const it=getItem(curItemId),g=SUG.find(x=>x.id===VW.list[VW.i]);if(!it||!g)return;it.subs=it.subs||[];
+    const sb=newSub(g.title);sb.note=g.short||'';it.subs.push(sb);touch(it);drawSug();toast('Added to '+it.title)},
   'vw-close':()=>closeViewer(),
-  'vw-prev':()=>{if(VW.i>0){VW.i--;drawViewer()}},
-  'vw-next':()=>{if(VW.i<VW.list.length-1){VW.i++;drawViewer()}},
+  'vw-prev':()=>{if(VW.i>0){VW.i--;VW.draw()}},
+  'vw-next':()=>{if(VW.i<VW.list.length-1){VW.i++;VW.draw()}},
   'vw-del':async()=>{const id=VW.list[VW.i];if(!confirm('Delete this photo from this phone?'))return;
     await pdbReq('readwrite',st=>st.delete(id));PDB.list=PDB.list.filter(p=>p.id!==id);const u=PDB.url.get(id);if(u){URL.revokeObjectURL(u);PDB.url.delete(id)}
     VW.list.splice(VW.i,1);if(!VW.list.length){closeViewer();toast('Photo deleted');return}VW.i=Math.min(VW.i,VW.list.length-1);drawViewer();toast('Photo deleted')},
@@ -1161,7 +1196,7 @@ async function handleImportHash(){
   try{await openIncoming('#import='+z)}catch(e){toast('That link could not be read: '+e.message)}
 }
 if(location.hash.startsWith('#import='))handleImportHash();else if(location.hash==='#shared')handleShared();else render();
-photosInit();
+photosInit();sugInit();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

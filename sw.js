@@ -1,5 +1,5 @@
 // Offline cache for the Japan Trip Planner. Bump VERSION when you upload a new index.html.
-const VERSION = 'jtp-v7';
+const VERSION = 'jtp-v8';
 const SHARE = 'jtp-share'; // holds a plan shared into the app until the page picks it up
 const QR = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
@@ -8,6 +8,11 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
     await c.addAll(CORE);
     try { await c.add(QR); } catch (err) { /* optional */ }
+    // suggestion photos, so they can be browsed offline too
+    try {
+      const r = await fetch('./suggest/suggest.json', { cache: 'no-cache' });
+      if (r.ok) { const list = await r.clone().json(); await c.put('./suggest/suggest.json', r); for (const g of list) { try { await c.add('./' + g.file); } catch (err) { /* fetched later when viewed */ } } }
+    } catch (err) { /* optional */ }
   }).then(() => self.skipWaiting()));
 });
 
@@ -35,6 +40,14 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(res => {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res;
     }).catch(() => caches.match('./index.html')));
+    return;
+  }
+  // Suggestion list: network first so edits show up, cached copy offline.
+  if (new URL(req.url).pathname.endsWith('/suggest/suggest.json')) {
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./suggest/suggest.json', copy)); }
+      return res;
+    }).catch(() => caches.match('./suggest/suggest.json')));
     return;
   }
   // Everything else: cache first.
