@@ -92,6 +92,9 @@ nav a.on{color:var(--red);font-weight:600}
 .sheet{background:var(--card);width:100%;max-width:680px;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .18s ease-out}
 .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.slide-l{animation:slidel .2s ease-out}.slide-r{animation:slider .2s ease-out}
+@keyframes slidel{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes slider{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
 .row.sm{gap:6px;margin-top:4px}
@@ -664,9 +667,28 @@ document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)en
 document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.blk,.ccard'))e.preventDefault()});
 document.addEventListener('click',e=>{if(Date.now()-suppressClick<450){e.stopPropagation();e.preventDefault()}},true);
+
+/* ---- swipe left/right on a day to go to the next/previous day ---- */
+let swipe=null,swipeDir=0;
+const onDayView=()=>{const p=location.hash.slice(1).split('/').filter(Boolean);return!p.length||p[0]==='day'};
+document.addEventListener('touchstart',e=>{
+  swipe=null;if(e.touches.length!==1||!onDayView()||$('#sheetwrap').innerHTML)return;
+  // leave sideways-scrolling rows (day strip, people chips, card tray) and form fields alone
+  if(e.target.closest('.strip,.chips,.tray,.seg,input,select,textarea,.rz'))return;
+  const t=e.touches[0];swipe={x:t.clientX,y:t.clientY,t:Date.now()};
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  const s=swipe;swipe=null;if(!s||drag)return;const t=e.changedTouches[0];
+  const dx=t.clientX-s.x,dy=t.clientY-s.y;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-s.t>700)return;
+  const days=tripDays(),i=days.indexOf(curDay),j=i+(dx<0?1:-1);
+  if(i<0||j<0||j>=days.length){toast(dx<0?'That’s the last day':'That’s the first day');return}
+  swipeDir=dx<0?1:-1;suppressClick=Date.now();location.replace('#/day/'+days[j]);
+},{passive:true});
+document.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
 function beginDrag(){
   const d=drag;if(!d||d.on)return;clearTimeout(d.timer);const tl=$('.tl');if(!tl){drag=null;return}
-  d.on=true;d.tl=tl;d.sh=+tl.dataset.sh;d.eh=+tl.dataset.eh;try{d.el.setPointerCapture(d.pid)}catch(err){}
+  d.on=true;swipe=null;d.tl=tl;d.sh=+tl.dataset.sh;d.eh=+tl.dataset.eh;try{d.el.setPointerCapture(d.pid)}catch(err){}
   try{navigator.vibrate&&navigator.vibrate(15)}catch(err){}
   document.body.classList.add('dragging');
   if(d.kind==='card'){const c=getCard(d.id);if(!c){drag=null;return}d.card=c;d.dur=c.dur||60;
@@ -958,6 +980,7 @@ function render(){
   else html=viewDay(p[1]);
   $('#app').innerHTML=html;
   document.body.classList.toggle('tray-on',tab==='day'&&p[0]!=='item'&&trayOpen);
+  if(swipeDir){for(const el of document.querySelectorAll('.dayhead,.untimed,.tl'))el.classList.add(swipeDir>0?'slide-l':'slide-r');swipeDir=0}
   document.documentElement.style.setProperty('--navh',$('#nav').offsetHeight+'px');
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.tab===tab);if(a.dataset.tab==='day')a.href='#/day/'+(curDay||'')});
   if(same)window.scrollTo(0,y);
