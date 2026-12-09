@@ -1,0 +1,500 @@
+[
+ {
+  "id": "takoyaki",
+  "kind": "food",
+  "title": "Takoyaki",
+  "note": "Octopus balls fresh off the griddle, topped with sauce, mayo and bonito flakes. Wanaka and Kukuru in Dotonbori are famous stands. Let them cool a minute: the inside is molten!",
+  "short": "Octopus balls – Wanaka / Kukuru stands",
+  "kw": [
+   "dotonbori",
+   "hozenji",
+   "kuromon",
+   "street food"
+  ],
+  "area": [
+   "osaka"
+  ],
+  "types": [
+   "meal"
+  ],
+  "file": "suggest/takoyaki.jpg",
+  "credit": "Miyuki Meinaka",
+  "lic": "CC BY-SA 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Takoyaki_cooked_by_Wanaka_Dotonbori_Shop.jpg"
+ },
+ {
+  "id": "kushikatsu",
+  "kind": "food",
+  "title": "Kushikatsu",
+  "note": "Deep-fried skewers (meat, veg, cheese, quail eggs) from Osaka's Shinsekai. Kushikatsu Daruma has branches in Dotonbori. House rule: no double-dipping in the shared sauce.",
+  "short": "Fried skewers – Daruma, no double-dipping",
+  "kw": [
+   "dotonbori",
+   "hozenji"
+  ],
+  "area": [
+   "osaka"
+  ],
+  "types": [
+   "meal"
+  ],
+  "file": "suggest/kushikatsu.jpg",
+  "credit": "Dick Thomas Johnson from Tokyo, Japan",
+  "lic": "CC BY 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Kushikatsu_Daruma_(49252548502).jpg"
+ },
+ {
+  "id": "okonomiyaki",
+  "kind": "food",
+  "title": "Okonomiyaki",
+  "note": "Osaka-style savoury cabbage pancake cooked on a hot plate at your table. Chibo and Mizuno near Dotonbori are well known. Kids enjoy the flip.",
+  "short": "Savoury pancake – Chibo / Mizuno",
+  "kw": [
+   "dotonbori",
+   "hozenji"
+  ],
+  "area": [
+   "osaka"
+  ],
+  "types": [
+   "meal"
+  ],
+  "file": "suggest/okonomiyaki.jpg",
+  "credit": "Fresh Marv",
+  "lic": "CC BY-SA 3.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Okonomiyaki_Osaka_2.JPG"
+ },
+ {
+  "id": "glicosign",
+  "kind": "see",
+  "title": "Glico Running Man",
+  "note": "The famous neon sign on Ebisu Bridge. Copy his pose for the family photo; best after dark when the boards light up.",
+  "short": "Copy the pose on Ebisu Bridge",
+  "kw": [
+   "dotonbori",
+   "glico"
+  ],
+  "file": "suggest/glicosign.jpg",
+  "credit": "Schellack",
+  "lic": "CC BY-SA 3.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Glico_Man_sign,_Dotonbori.JPG"
+ },
+ {
+  "id": "kanidoraku",
+  "kind": "see",
+  "title": "Kani Doraku giant crab",
+  "note": "The moving giant crab above the Kani Doraku restaurant, Dotonbori's other landmark. The legs and claws wave, which little ones love.",
+  "short": "Moving crab sign, Dotonbori",
+  "kw": [
+   "dotonbori",
+   "giant crab"
+  ],
+  "file": "suggest/kanidoraku.jpg",
+  "credit": "Ethan Doyle White",
+  "lic": "CC BY-SA 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Giant_Crab_in_Dotonbori,_Osaka.jpg"
+ },
+ {
+  "id": "pokemoncenter",
+  "kind": "shop",
+  "title": "Pokémon Center Osaka",
+  "note": "Plush toys, cards and Osaka-only Pokémon goods. Pokémon Center Osaka DX is on the 9th floor of Daimaru Shinsaibashi; go early, it gets busy.",
+  "short": "Daimaru Shinsaibashi 9F – plush, cards, Osaka-only goods",
+  "kw": [
+   "pokémon center",
+   "pokemon center",
+   "shinsaibashi"
+  ],
+  "map": "Pokemon Center Osaka DX Daimaru Shinsaibashi",
+  "file": "suggest/pokemoncenter.jpg",
+  "credit": "Aaron Lai",
+  "lic": "CC BY 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Osaka_Pok%C3%A9mon_Center.jpg"
+ },
+ {
+  "id": "kiddyland",
+  "kind": "shop",
+  "title": "Kiddy Land Umeda",
+  "note": "Character toy shop (Sanrio, Snoopy, Rilakkuma, Ghibli) in Hankyu Sanbangai, Umeda. Easy to combine with HEP Five.",
+  "short": "Character toys, Hankyu Sanbangai",
+  "kw": [
+   "umeda",
+   "hep five"
+  ],
+  "map": "Kiddy Land Umeda",
+  "file": "suggest/kiddyland.jpg",
+  "credit": "DVMG",
+  "lic": "CC BY 3.0",
+  "src": "https://commons.wikimedia.org/wiki/File:KIDDY_LAND_-_panoramio.jpg"
+ },
+ {
+  "id": "gashapon",
+  "kind": "shop",
+  "title": "Gashapon capsule toys",
+  "note": "Walls of capsule-toy machines, ¥300–500 a go. Have plenty of ¥100 coins. Big gashapon halls are in Namba City, Shinsaibashi and around the comic shops.",
+  "short": "Capsule toys – bring ¥100 coins",
+  "kw": [
+   "namba city",
+   "namba parks",
+   "shinsaibashi",
+   "comic shops"
+  ],
+  "file": "suggest/gashapon.jpg",
+  "credit": "fukhops",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Gashapon_machine.jpg"
+ },
+ {
+  "id": "hepfive",
+  "kind": "see",
+  "title": "HEP Five Ferris wheel",
+  "note": "The red Ferris wheel on top of the HEP Five mall in Umeda, about 15 minutes round. Pretty at night.",
+  "short": "Red Ferris wheel, ~15 min ride",
+  "kw": [
+   "hep five"
+  ],
+  "map": "HEP FIVE",
+  "file": "suggest/hepfive.jpg",
+  "credit": "Unknown",
+  "lic": "CC BY-SA 3.0",
+  "src": "https://commons.wikimedia.org/wiki/File:HEP_Five_Ferris_wheel,_October_2005.jpg"
+ },
+ {
+  "id": "kobebeef",
+  "kind": "food",
+  "title": "Kobe beef",
+  "note": "Marbled Kobe beef, usually cooked teppanyaki-style in front of you. Lunch sets are much cheaper than dinner.",
+  "short": "Teppanyaki lunch set",
+  "kw": [
+   "kobe beef"
+  ],
+  "area": [
+   "kobe"
+  ],
+  "types": [
+   "meal"
+  ],
+  "file": "suggest/kobebeef.jpg",
+  "credit": "Flickr user: Jiashiang Wang New Jersey, US https://www.flickr.com/people/wangjs/",
+  "lic": "CC BY 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:JP-28_Kobe_Kobe-Beef.jpg"
+ },
+ {
+  "id": "shikasenbei",
+  "kind": "food",
+  "title": "Shika senbei (deer crackers)",
+  "note": "The crackers sold for feeding Nara's deer, about ¥200 a bundle from the stalls in the park. Bow to the deer and they bow back. Hold them up high: the deer get pushy!",
+  "short": "Deer crackers ~¥200 – hold up high",
+  "kw": [
+   "deer",
+   "senbei",
+   "todai-ji",
+   "todaiji"
+  ],
+  "file": "suggest/shikasenbei.jpg",
+  "credit": "TR15336300101",
+  "lic": "CC BY-SA 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Shika_senbei_2017.jpg"
+ },
+ {
+  "id": "kakinoha",
+  "kind": "food",
+  "title": "Kakinoha sushi",
+  "note": "Nara's speciality: pressed mackerel or salmon sushi wrapped in a persimmon leaf (don't eat the leaf). Izasa and Tanaka shops sell boxes, good for a quick lunch.",
+  "short": "Persimmon-leaf sushi – Izasa / Tanaka",
+  "kw": [
+   "higashimuki",
+   "naramachi"
+  ],
+  "area": [
+   "nara"
+  ],
+  "types": [
+   "meal"
+  ],
+  "file": "suggest/kakinoha.jpg",
+  "credit": "ZhengZhou",
+  "lic": "CC BY-SA 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Kakinoha_(persimmon_leaf)_sushi_in_Nara.jpg"
+ },
+ {
+  "id": "yomogimochi",
+  "kind": "food",
+  "title": "Nakatanidou yomogi mochi",
+  "note": "Watch the high-speed mochi pounding at Nakatanidou, then eat the warm mugwort mochi filled with red bean. Shows happen a few times a day.",
+  "short": "Warm mugwort mochi after the pounding show",
+  "kw": [
+   "nakatanidou",
+   "mochi-pounding",
+   "mochi pounding"
+  ],
+  "map": "Nakatanidou Nara",
+  "file": "suggest/yomogimochi.jpg",
+  "credit": "https://www.flickr.com/people/marufish/",
+  "lic": "CC BY-SA 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Sanjodori_Nakatanido.jpg"
+ },
+ {
+  "id": "yatsuhashi",
+  "kind": "food",
+  "title": "Nama yatsuhashi",
+  "note": "Kyoto's classic souvenir: soft cinnamon mochi triangles with red bean inside. Free samples at the shops along Sannenzaka and Nishiki.",
+  "short": "Soft cinnamon mochi – free samples",
+  "kw": [
+   "kiyomizu",
+   "sannenzaka",
+   "nishiki",
+   "fushimi inari"
+  ],
+  "area": [
+   "kyoto"
+  ],
+  "types": [
+   "meal"
+  ],
+  "file": "suggest/yatsuhashi.jpg",
+  "credit": "Ocdp",
+  "lic": "CC0",
+  "src": "https://commons.wikimedia.org/wiki/File:Yatsuhashi_002.jpg"
+ },
+ {
+  "id": "daifuku",
+  "kind": "food",
+  "title": "Ichigo daifuku",
+  "note": "A whole strawberry with sweet bean paste wrapped in soft mochi. December is strawberry season, so look for them at the market stalls and sweet shops.",
+  "short": "Strawberry mochi – in season",
+  "kw": [
+   "nishiki",
+   "kuromon"
+  ],
+  "file": "suggest/daifuku.jpg",
+  "credit": "klm",
+  "lic": "CC BY 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Ichigo_Daifuku_(Matsuya).jpg"
+ },
+ {
+  "id": "taiyaki",
+  "kind": "food",
+  "title": "Taiyaki",
+  "note": "Fish-shaped waffle filled with red bean, custard or chocolate. Best eaten hot from the street stalls.",
+  "short": "Fish-shaped waffle, red bean or custard",
+  "kw": [
+   "nishiki",
+   "higashimuki",
+   "street food",
+   "shinsaibashi"
+  ],
+  "file": "suggest/taiyaki.jpg",
+  "credit": "Ocdp",
+  "lic": "CC0",
+  "src": "https://commons.wikimedia.org/wiki/File:Taiyaki_005.jpg"
+ },
+ {
+  "id": "melonpan",
+  "kind": "food",
+  "title": "Melon pan",
+  "note": "Soft sweet bun with a crunchy cookie crust (no melon inside). Great breakfast or snack from any bakery or konbini.",
+  "short": "Crunchy sweet bun – bakery or konbini",
+  "kw": [
+   "kuromon",
+   "nishiki",
+   "kiyomizu"
+  ],
+  "file": "suggest/melonpan.jpg",
+  "credit": "Kyu3a",
+  "lic": "CC BY-SA 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Melonpan_on_the_plastic_bag.jpg"
+ },
+ {
+  "id": "butterbeer",
+  "kind": "food",
+  "title": "Butterbeer",
+  "note": "Non-alcoholic cream-soda drink from the Butterbeer cart and the Three Broomsticks in Hogsmeade. Get the souvenir mug to take home.",
+  "short": "Butterbeer cart – souvenir mug",
+  "kw": [
+   "wizarding",
+   "butterbeer",
+   "hogsmeade"
+  ],
+  "file": "suggest/butterbeer.jpg",
+  "credit": "The Conmunity - Pop Culture Geek from Los Angeles, CA, USA",
+  "lic": "CC BY 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Wizarding_World_of_Harry_Potter_-_a_toast_to_the_giant_Butterbeer_cart_keg_(5014304402).jpg"
+ },
+ {
+  "id": "wand",
+  "kind": "shop",
+  "title": "Ollivanders wands",
+  "note": "Buy an interactive wand at Ollivanders, then cast spells at the marked windows around Hogsmeade. The map that comes with it shows where.",
+  "short": "Interactive wand – spell spots in Hogsmeade",
+  "kw": [
+   "wizarding"
+  ],
+  "file": "suggest/wand.jpg",
+  "credit": "Jeremy Thompson from United States of America",
+  "lic": "CC BY 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:The_Wizarding_World_of_Harry_Potter_15.jpg"
+ },
+ {
+  "id": "powerupband",
+  "kind": "shop",
+  "title": "Power-Up Band",
+  "note": "Wristband that links to the USJ app: punch ? blocks, collect coins and keys around Super Nintendo World and play the Bowser Jr. boss challenge. Several characters to choose from.",
+  "short": "Wristband for coins and key challenges",
+  "kw": [
+   "super nintendo",
+   "mario kart",
+   "yoshi"
+  ],
+  "file": "suggest/powerupband.jpg",
+  "credit": "TalkTuahLunchly",
+  "lic": "CC BY 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Power-Up_Band.jpg"
+ },
+ {
+  "id": "misoramen",
+  "kind": "food",
+  "title": "Sapporo miso ramen",
+  "note": "Rich miso ramen, Sapporo's own style, often topped with butter and corn. Ramen Yokocho alley in Susukino has a row of small shops.",
+  "short": "Miso ramen – Ramen Yokocho, Susukino",
+  "kw": [
+   "miso ramen",
+   "susukino"
+  ],
+  "area": [
+   "sapporo"
+  ],
+  "types": [
+   "meal"
+  ],
+  "file": "suggest/misoramen.jpg",
+  "credit": "ノボホショコロトソ",
+  "lic": "CC BY 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Miso_ramen_of_Sapporo_02.jpg"
+ },
+ {
+  "id": "soupcurry",
+  "kind": "food",
+  "title": "Soup curry",
+  "note": "Sapporo's spicy, thin curry soup with chicken leg and big roasted vegetables. You choose the spice level, and level 1–2 is fine for kids. Picante, Garaku and Suage are popular.",
+  "short": "Pick spice level 1–2 – Garaku / Suage",
+  "kw": [
+   "soup curry",
+   "susukino"
+  ],
+  "area": [
+   "sapporo"
+  ],
+  "types": [
+   "meal"
+  ],
+  "file": "suggest/soupcurry.jpg",
+  "credit": "Benford Choi",
+  "lic": "CC BY-SA 3.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Soup-Curry_%EF%BC%9A_PICANTE,_Sapporo,_Japan_-_panoramio.jpg"
+ },
+ {
+  "id": "xmasmarket",
+  "kind": "see",
+  "title": "Munich Christmas Market",
+  "note": "German-style Christmas market in Odori Park, with ornaments, hot chocolate and sausages, right under the White Illumination lights.",
+  "short": "Ornaments, hot chocolate, Odori Park",
+  "kw": [
+   "christmas market",
+   "white illumination"
+  ],
+  "file": "suggest/xmasmarket.jpg",
+  "credit": "t-konno",
+  "lic": "CC BY-SA 3.0",
+  "src": "https://commons.wikimedia.org/wiki/File:%E3%83%9F%E3%83%A5%E3%83%B3%E3%83%98%E3%83%B3%E3%83%BB%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%9E%E3%82%B9%E5%B8%82_in_Sapporo%EF%BC%88Munich_Christmas_in_Sapporo_City%EF%BC%89_-_panoramio.jpg"
+ },
+ {
+  "id": "shiroikoibitopark",
+  "kind": "see",
+  "title": "Shiroi Koibito Park clock tower",
+  "note": "Chocolate factory park with a clock tower that plays music and puts on a little show on the hour. Cookie-decorating workshops are fun for kids, so book on arrival.",
+  "short": "Hourly clock show + cookie workshop",
+  "kw": [
+   "shiroi koibito park"
+  ],
+  "file": "suggest/shiroikoibitopark.jpg",
+  "credit": "Emma",
+  "lic": "CC BY 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Ishiya_Chocolate_Factory_01_-_Feb_10,_2014.jpg"
+ },
+ {
+  "id": "shiroikoibito",
+  "kind": "shop",
+  "title": "Shiroi Koibito cookies",
+  "note": "Hokkaido's famous white-chocolate langue de chat biscuits. The classic souvenir, sold at the park, department stores and New Chitose Airport.",
+  "short": "White-chocolate biscuits – classic souvenir",
+  "kw": [
+   "shiroi koibito",
+   "new chitose",
+   "sapporo → singapore"
+  ],
+  "file": "suggest/shiroikoibito.jpg",
+  "credit": "François Nguyen",
+  "lic": "CC BY 2.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Shiroi_Koibito_(2).jpg"
+ },
+ {
+  "id": "royce",
+  "kind": "shop",
+  "title": "Royce' Nama chocolate",
+  "note": "Silky fresh-cream chocolate squares from Hokkaido. They need to stay cool, so buy them at New Chitose Airport just before flying (they come with an ice pack).",
+  "short": "Buy last, at the airport – needs cooling",
+  "kw": [
+   "sapporo → singapore"
+  ],
+  "file": "suggest/royce.jpg",
+  "credit": "Bitterschoko",
+  "lic": "CC0",
+  "src": "https://commons.wikimedia.org/wiki/File:Royce%27_Chocolate_-_Bangkok_-_2018-11-07_(2).jpg"
+ },
+ {
+  "id": "jagapokkuru",
+  "kind": "shop",
+  "title": "Jaga Pokkuru",
+  "note": "Calbee potato sticks sold mostly in Hokkaido, a favourite snack souvenir. Often sells out, so grab boxes at New Chitose Airport or Sapporo department stores.",
+  "short": "Hokkaido-only potato sticks",
+  "kw": [
+   "new chitose",
+   "sapporo → singapore"
+  ],
+  "file": "suggest/jagapokkuru.jpg",
+  "credit": "Abasaa",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Jaga_Pokkuru_01.JPG"
+ },
+ {
+  "id": "musicbox",
+  "kind": "shop",
+  "title": "Otaru Music Box Museum",
+  "note": "A huge shop full of music boxes in every size and theme (Ghibli, Disney, sweets). Plenty for a small gift, and you can make your own. Watch the steam clock outside chime.",
+  "short": "Music boxes – make your own",
+  "kw": [
+   "music box",
+   "otaru"
+  ],
+  "file": "suggest/musicbox.jpg",
+  "credit": "Liandrei",
+  "lic": "CC BY-SA 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Otaru_Music_Box_Museum_interior.jpg"
+ },
+ {
+  "id": "kaisendon",
+  "kind": "food",
+  "title": "Kaisendon (seafood bowl)",
+  "note": "Rice bowl piled with fresh sashimi, crab and salmon roe, a Hokkaido must. Otaru and Sapporo's Nijo Market have good, simple places.",
+  "short": "Fresh seafood bowl – Otaru / Nijo Market",
+  "kw": [
+   "otaru",
+   "nijo market"
+  ],
+  "file": "suggest/kaisendon.jpg",
+  "credit": "Gpx-evo",
+  "lic": "CC BY-SA 4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Jumbo_kaisendon.JPG"
+ }
+]
