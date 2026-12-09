@@ -172,6 +172,11 @@ form.row{margin-top:8px}
 .qr svg{width:220px;height:220px}
 .muted{color:var(--mute);font-size:13px}
 .empty{color:var(--mute);text-align:center;padding:16px 8px;font-size:14px}
+.undo{position:fixed;left:max(16px,calc(50% - 324px));bottom:calc(var(--navh,57px) + 14px);z-index:61;border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}
+.undo.show{display:block}
+body.tray-on .undo{bottom:calc(var(--navh,57px) + 152px)}
+body.undo-on #toast{bottom:calc(var(--navh,57px) + 66px)}
+body.tray-on.undo-on #toast{bottom:calc(var(--navh,57px) + 204px)}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0}
@@ -214,6 +219,7 @@ body.tray-on .fab{display:none}
 </nav>
 <div id="sheetwrap"></div>
 <div id="toast"></div>
+<button id="undo" class="undo" data-a="undo">↶ Undo</button>
 <script>
 'use strict';
 /* ====================== basics ====================== */
@@ -278,7 +284,33 @@ function seed(){
 function normS(s){s.groups=s.groups||[];s.cards=s.cards||[];s.deleted=s.deleted||{};s.days=s.days||{};return s}
 let S=normS(load()||seed());
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items)return s}catch(e){}return null}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ Could not save: '+e.message)}}
+/* undo: every save remembers the plan as it was just before (last 40 changes, this session only) */
+let undoStack=[],lastSnap=null,undoing=false,undoTimer;
+function planSnap(){const l=S.lastShared;S.lastShared=0;const j=JSON.stringify(S);S.lastShared=l;return j}
+function save(){
+  const j=planSnap();
+  if(lastSnap!==null&&j!==lastSnap&&!undoing){undoStack.push(lastSnap);if(undoStack.length>40)undoStack.shift();showUndo()}
+  lastSnap=j;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ Could not save: '+e.message)}
+}
+function showUndo(){const b=document.getElementById('undo');if(!b)return;b.classList.add('show');document.body.classList.add('undo-on');clearTimeout(undoTimer);undoTimer=setTimeout(hideUndo,7000)}
+function hideUndo(){document.getElementById('undo')?.classList.remove('show');document.body.classList.remove('undo-on')}
+function undo(){
+  const prev=undoStack.pop();if(!prev){toast('Nothing to undo');hideUndo();return}
+  const cur=S,old=normS(JSON.parse(prev)),t=now(),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  // mark what changed back as the newest version, so merging with other phones keeps the undo
+  for(const k of ['items','foods','people','groups','cards']){
+    const cm=new Map((cur[k]||[]).map(x=>[x.id,x]));
+    for(const x of old[k]||[]){const c=cm.get(x.id);if(!c||!same(c,x)){x.u=t;delete old.deleted[x.id]}}
+    const keep=new Set((old[k]||[]).map(x=>x.id));for(const c of cur[k]||[])if(!keep.has(c.id))old.deleted[c.id]=t;
+  }
+  for(const[d,v]of Object.entries(old.days))if(!same(cur.days[d],v))v.u=t;
+  if(!same(cur.trip,old.trip))old.trip.u=t;
+  old.lastShared=cur.lastShared;
+  S=old;undoing=true;save();undoing=false;closeSheet();
+  if(undoStack.length)showUndo();else hideUndo();
+  render();toast('↶ Undone'+(undoStack.length?` · ${undoStack.length} more`:''));
+}
 function touch(o){if(o)o.u=now();save()}
 save();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -348,7 +380,7 @@ function viewDay(date){
       ${isTask(i)?`<button class="tick" data-a="quickdone" data-id="${i.id}">${i.status==='done'?'✓':''}</button>`:''}${!actual?'<div class="rz"></div>':''}</div>`}).join('');
   let nowl='';if(date===today()){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=sh*60&&m<=eh*60)nowl=`<div class="nowline" style="top:${(m-sh*60)/60*HP}px"></div>`}
   return `<div class="top">
-    <div class="tt"><h1>🇯🇵 ${esc(S.trip.name)}</h1><button class="ib" data-a="edit-day" title="Edit day">✏️</button></div>
+    <div class="tt"><h1>🇯🇵 ${esc(S.trip.name)}</h1>${undoStack.length?'<button class="ib" data-a="undo" title="Undo last change">↶</button>':''}<button class="ib" data-a="edit-day" title="Edit day">✏️</button></div>
     <div class="strip" id="strip">${strip}</div>
     <div class="dayhead"><div class="dt"><b>${esc(dlabel(date))} · ${esc(di.title||'')}</b><small>${esc(di.note||'')}${di.note?' · ':''}${nDone}/${nPlan} done</small></div><button class="btn sm ${trayOpen?'pri':''}" data-a="tray">🃏 Cards</button></div>
     <div class="ctl"><div class="seg"><button data-a="mode" data-v="plan" class="${!actual?'on':''}">Plan</button><button data-a="mode" data-v="actual" class="${actual?'on':''}">Actual</button></div>
@@ -369,7 +401,7 @@ function viewItem(it){
   curItemId=it.id;const T=TYPE[it.type]||TYPE.act;const days=tripDays();
   const st=s=>`<button data-a="status" data-v="${s}" class="${it.status===s?'on':''}">${{plan:'📋 Planned',done:'✅ Done',skip:'⏭️ Skipped'}[s]}</button>`;
   return `<div class="top dtop t-${it.type}"><div class="tt"><button class="ib" data-a="back">‹</button><h1>${T.emoji} ${T.label}${it.day?' · '+dlabel(it.day):' · ⭐ Wishlist'}</h1>
-    <button class="ib" data-a="dup" title="Duplicate">⧉</button><button class="ib" data-a="del" title="Delete">🗑️</button></div></div>
+    ${undoStack.length?'<button class="ib" data-a="undo" title="Undo last change">↶</button>':''}<button class="ib" data-a="dup" title="Duplicate">⧉</button><button class="ib" data-a="del" title="Delete">🗑️</button></div></div>
   <div class="card">
     <div class="row"><input class="emo" data-f="emoji" value="${esc(it.emoji)}" maxlength="4"><input class="ttl" data-f="title" value="${esc(it.title)}" placeholder="Title"></div>
     <div class="grid3"><select data-f="day"><option value="">⭐ Wishlist (no date)</option>${days.map(d=>`<option value="${d}" ${d===it.day?'selected':''}>${dlabel(d)}</option>`).join('')}</select>
@@ -929,8 +961,10 @@ const ACT={
     if(gid==='__new'){const t=prompt('Name of the group (e.g. Kyoto day trip)',it.area||'');if(!t||!t.trim())return;gid=newGroup(t.trim(),'🗂️',it.area||'').id}
     const c=cardFromItem(it,gid);if(!it.card){it.card=c.id;save()}cardSheet(c.id);toast('🃏 Card saved')},
   back2:()=>{if(history.length>1&&lastRoute)history.back();else location.hash='#/more'},
+  undo:()=>undo(),
   reset:()=>{if(confirm('Clear everything on this phone? Download a backup first! You can then load a plan file again.')){S=normS(seed());save();render();toast('Reset ✓')}},
 };
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!e.target.closest('input,textarea,select')){e.preventDefault();undo()}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const fn=ACT[el.dataset.a];if(!fn)return;if(el.tagName!=='A'||el.dataset.a!=='close')e.preventDefault();if(el.dataset.a==='close'&&el.tagName==='A'){closeSheet();return}fn(el,e)});
 document.addEventListener('change',e=>{
   const el=e.target,ds=el.dataset;
