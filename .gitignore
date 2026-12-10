@@ -1,5 +1,6 @@
 # Plan files hold personal trip details: never upload them
 *.json
+japan-trip-plan-*
 _*
 # public suggestion list (no personal data)
 !suggest/suggest.json
