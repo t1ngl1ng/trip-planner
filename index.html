@@ -414,7 +414,7 @@ function viewDay(date){
   </div>
   ${!S.items.length?`<div class="card" style="text-align:center"><div style="font-size:40px">🗾</div><h2>Welcome!</h2>
     <p class="muted">Tap the plan link the family sent you, or share their plan file to “Japan Trip”. You can also start adding your own plans with ＋.</p>
-    <input type="file" id="importfile" accept=".json,application/json,text/plain" hidden>
+    <input type="file" id="importfile" accept=".json,.txt,application/json,text/plain" hidden>
     <button class="btn pri full" data-a="import">📥 Load a plan file</button></div>`:''}
   ${untimed.length?`<div class="untimed"><div class="lbl">Anytime today</div><div class="chips wrap">${untimed.map(i=>`<button class="chip" data-a="open" data-id="${i.id}">${i.status==='done'?'✅':esc(i.emoji)} ${esc(i.title)}</button>`).join('')}</div></div>`:''}
   <div class="tl" data-sh="${sh}" data-eh="${eh}" style="height:${(eh-sh)*HP+10}px">${hours}<div class="tl-grid" data-a="tl-tap" data-sh="${sh}"></div><div class="lanes">${blocks}</div>${nowl}</div>
@@ -579,7 +579,7 @@ function viewMore(){
     <div class="btns"><button class="btn" style="flex:1" data-a="share-file">📎 Send as a file</button><button class="btn" style="flex:1" data-a="import">📥 Load a plan file</button></div>
     <button class="btn full" data-a="download">⬇️ Download a backup (not locked — keep it private)</button>
     ${ls.get(PW_KEY,'')?`<div class="muted">🔑 Family password is saved on this phone. <a href="#" data-a="forget-pw">Forget it</a></div>`:''}
-    <input type="file" id="importfile" accept=".json,application/json,text/plain" hidden>
+    <input type="file" id="importfile" accept=".json,.txt,application/json,text/plain" hidden>
     <div class="muted">Last shared/exported: ${esc(ago)}</div></div>
   <div class="card"><h3>📷 QR code</h3><div class="muted" style="margin:4px 0">${location.protocol.startsWith('http')?'Scan to open this planner on another phone, then “Add to Home screen”. Send them the plan file to load your latest inputs.':'QR works once the planner is hosted online (see README). Right now it is opened as a local file.'}</div>
     <div id="qrbox"></div></div>
@@ -923,7 +923,7 @@ async function lockText(str,pw){const salt=crypto.getRandomValues(new Uint8Array
 async function unlockText(tok,pw){const u=b64u.dec(tok.slice(2));
   return inflate(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(16,28)},await pwKey(pw,u.subarray(0,16)),u.subarray(28))))}
 
-let shareKind=null,pendingLock=null;
+let shareKind=null,pendingLock=null,pendingFile=null;
 function sharePwSheet(kind){
   shareKind=kind;
   openSheet(`<div style="text-align:center"><div style="font-size:40px">🔒</div><h2>Protect this plan</h2></div>
@@ -938,9 +938,21 @@ async function doShare(pw){
   try{
     const tok=await lockText(JSON.stringify(S),pw);
     if(kind==='file'){
-      const text=JSON.stringify({app:'japan-trip-planner',v:1,locked:tok});const file=new File([text],fname(),{type:'application/json'});
-      try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Japan trip plan'});markShared();return}}catch(e){if(e.name==='AbortError')return}
-      download(text,fname());markShared();toast('Saved to Downloads — attach it in WhatsApp/email');return;
+      // .txt: phone share sheets refuse .json files; the app opens either
+      const text=JSON.stringify({app:'japan-trip-planner',v:1,locked:tok}),name=fname().replace(/\.json$/,'.txt');
+      const file=new File([text],name,{type:'text/plain'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:'Japan trip plan'});markShared();return}
+        catch(e){if(e.name==='AbortError')return;pendingFile=file;   // the tap "expired" while locking: ask for one more tap
+          openSheet(`<div style="text-align:center"><div style="font-size:40px">📎</div><h2>Plan file ready</h2></div>
+            <p class="muted">Tap below to pick WhatsApp, email or Drive.</p>
+            <button class="btn pri full" data-a="share-file-now">📤 Share the file now</button>`);return}
+      }
+      download(text,name);markShared();
+      openSheet(`<div style="text-align:center"><div style="font-size:40px">💾</div><h2>Saved as a file</h2></div>
+        <p class="muted">This phone can’t send files straight from the app, so it was saved as <b>${esc(name)}</b> (usually in Downloads). Attach it in WhatsApp or email.</p>
+        <p class="muted">Easier: send it as a locked link instead.</p>
+        <button class="btn pri full" data-a="share-link">🔒 Send as a link instead</button>`);return;
     }
     const url=location.origin+location.pathname+'#import='+tok;
     if(navigator.share){try{await navigator.share({title:'Japan trip plan (password protected)',url});markShared();return}catch(e){if(e.name==='AbortError')return}}
@@ -1104,6 +1116,7 @@ const ACT={
   'add-photo':el=>{photoTarget={item:curItemId,sub:el.dataset.sid||''};const i=$('#photoin');i.value='';i.click()},
   'ph-open':el=>openViewer(el.dataset.pid),
   'sug-open':el=>openSug(el.dataset.gid),
+  'share-file-now':()=>{const f=pendingFile;if(!f)return;navigator.share({files:[f],title:'Japan trip plan'}).then(()=>{pendingFile=null;closeSheet();markShared()}).catch(e=>{if(e.name!=='AbortError'){closeSheet();f.text().then(t=>download(t,f.name));toast('Saved as a file instead')}})},
   'sug-add':()=>{const it=getItem(curItemId),g=SUG.find(x=>x.id===VW.list[VW.i]);if(!it||!g)return;it.subs=it.subs||[];
     const sb=newSub(g.title);sb.note=g.short||'';it.subs.push(sb);touch(it);drawSug();toast('Added to '+it.title)},
   'vw-close':()=>closeViewer(),
@@ -1115,7 +1128,7 @@ const ACT={
   reset:()=>{if(confirm('Clear everything on this phone? Download a backup first! You can then load a plan file again.')){S=normS(seed());save();render();toast('Reset ✓')}},
 };
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!e.target.closest('input,textarea,select')){e.preventDefault();undo()}});
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const fn=ACT[el.dataset.a];if(!fn)return;if(el.tagName!=='A'||el.dataset.a!=='close')e.preventDefault();if(el.dataset.a==='close'&&el.tagName==='A'){closeSheet();return}fn(el,e)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const fn=ACT[el.dataset.a];if(!fn)return;if(el.dataset.a==='bg'){fn(el,e);return} /* never cancel taps inside a sheet: it would block its form buttons */if(el.tagName!=='A'||el.dataset.a!=='close')e.preventDefault();if(el.dataset.a==='close'&&el.tagName==='A'){closeSheet();return}fn(el,e)});
 document.addEventListener('change',e=>{
   const el=e.target,ds=el.dataset;
   if(el.id==='qa-start'&&qa){qaSync();if(qa.start&&(!qa.end||toMin(qa.end)<=toMin(qa.start))){qa.end=fromMin(toMin(qa.start)+60);$('#qa-end').value=qa.end}return}
